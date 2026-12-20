@@ -8,8 +8,10 @@ bestätigt.
 
 | Punkt | Stand | Quelle |
 | --- | --- | --- |
-| SoC | JieLi AC791N (WL82), zwei pi32v2-Kerne | altstrument.org/devices/m-vave-fm-1 |
+| SoC | JieLi AC791N (WL82), zwei pi32v2-Kerne; auch in den neueren Geräten derselbe („chip key 0x980F“) | altstrument.org/devices/m-vave-fm-1, learn.adafruit.com/fm-1-firmware-flasher |
+| Flash-Baustein | zwei Varianten, je 1 MiB, gleiche SPI-NOR-Befehle: ältere Geräte Puya P25Q80 (JEDEC 85 60 14), neuere (M-VAVE-Logo unter dem Display, seit Herbst 2026, meist AliExpress) UC25HQ80 (B3 60 14) | `base/device/fm1_flash_ok.h` (fm1-base `e75b072`), learn.adafruit.com/fm-1-firmware-flasher |
 | Display | 240×240 Farbe (erste Annahme 320×240 war falsch) | github.com/joakimeriksson/fm1-emu, github.com/seanohollaren/fm1-doom, `base/host/plat_host.c` |
+| Display-Panel | ST7789V; die neueren Geräte brauchen M-VAVEs eigenes Setup (Spannungen, VCOM, Gamma), sonst blasse Farben, kein Rot oder ein schwarzer Bildschirm | fm1-base `9272e82`, `base/device/lcd.c` (`LCD_SEQ`; dort als Quelle zvenson/dinghy `docs/NEWER-FM1-SCREEN.md`, nicht selbst gelesen) |
 | Bedienung | 27 Tasten, 14 Taster mit LEDs, 7 Encoder (SELECT, ALGO, PRESET, K1–K4), MASTER, TRS-MIDI-In | joakimeriksson.github.io/fm1-emu, `base/include/plat.h` |
 | Speicher | 1 MB Flash; für die App: 581 KB Slot, 96 KB RAM (.data/.bss), 336 KB Pool, kein externer RAM | fm1-emu, `base/README.md` |
 | Tasten | Anschlagdynamik und Druck auslesbar (`APP_TOUCH`) | `base/README.md` |
@@ -290,6 +292,54 @@ fwradar.com/p/m-vave-fm-1/custom-firmware, fm1-editor.com/firmware, wero1414.git
   gibt nur `memset`, `memcpy` und `memcmp` (`base/bsp/chip/libc.c`, freestanding). Das fiel bisher nicht auf, weil
   nur Host und Web gebaut wurden.
 - **Audio-Looper, nachgerechnet:** 266 488 B Pool / (44 100 × 2 B/s) = 3,0 s mono mit 16 Bit.
+- Aktuelle Zahlen (fm1-base `290bd39`): Abschnitt „Neuere FM-1 und fm1-base-Update“.
+- **SDK wieder bei JieLi (20.12.2026):** `git ls-remote https://gitee.com/Jieli-Tech/fw-AC79_AIoT_SDK.git` zeigt das
+  Tag `AC79NN_SDK_V1.2.1_2023-12-13` auf genau dem getesteten Commit `d179b448`. fm1-base pinnt diese Quelle in
+  `base/tools/toolchain.lock`; `base/tools/setup_toolchain.sh --only ac79-sdk` holt nur die drei Dateien nach
+  `base/.toolchain/ac79-sdk` und prüft sie per SHA-256 (`SDK_SHA256` in `base/tools/build.py`). Nicht geladen.
+
+## Neuere FM-1 und fm1-base-Update (Stand 20.12.2026, ohne Hardware-Test)
+
+- **Fabios Gerät** ist das neuere Modell: M-VAVE-Logo unter dem Display (Fabio, 20.12.). Ausgelesen mit M-Flasher
+  v0.12.1 im Download-Modus (Bildschirmfoto von Fabio, 20.12.): Flash `0xB36014` (new) · 1 MiB (= UC25HQ80,
+  `base/tools/fm1_install.py` `FLASH_PARTS`), Chip-Key `0x980F` (wie bei Adafruit für beide Modelle), Firmware
+  **SLOOP 2.8.5** (eine Community-Firmware, nicht M-VAVEs V15/V16), Bootloader **m-bootloader 2.4-395e6cc**
+  (jvitkauskas/m-bootloader, MIT; dieselbe Version liegt in `base/web/m-bootloader/`). Mit m-bootloader gilt laut
+  `base/template/docs/MANUAL.md`: REC beim Einschalten = Update-Modus, den der Installer erreicht; PLAY = dessen
+  Rettungsmenü. Laut `base/README.md` („A bigger app slot“) installiert sein MIDI-Modus ein Paket auch ohne den
+  Update-Loader der Firmware.
+- **Was der alte Stand fm1-base `fa7b203` (25.10.) darauf getan hätte** (Code geprüft, nicht auf dem Gerät):
+  - `device/main_fm1.c:847` nahm nur 0x856014 (Puya) an, sonst `flash_ok` = 0: Speichern gibt −9 zurück
+    (`device/plat_fm1.c:333`), KLASSIK zeigt `SAVE FAILED` (`app.c`, `save`), nichts übersteht das Ausschalten.
+  - Ein Update über USB aus der laufenden App startet nur mit `flash_ok` (`ota_session`, `main_fm1.c:793` und `:983`):
+    keine andere Firmware aus KLASSIK heraus. Der Weg in den Update-Modus des Chips (REC beim Start, `uboot_req`)
+    stand im Code; ob er auf den neueren Geräten hilft, ist **unsicher**. Adafruit: manche ältere Firmwares können
+    dort keine andere mehr installieren, das Gerät hängt bis zu einer USB-Rettung.
+  - Das Display-Setup von M-VAVE gab es noch nicht (`lcd_panel`: opt-in seit `1677a14`, Standard seit `9272e82`).
+- **Update:** fm1-base `fa7b203` → `290bd39` (20.12., 532 Commits), darin felucca-bsp `2cd696a` → `033f827`. KLASSIK
+  brauchte keine Änderung. Darin für das neuere Modell: `device/fm1_flash_ok.h` (`FM1B_FLASH_JEDEC_OK`: 856014 und
+  B36014, `e75b072`), `lcd_panel` an (`OPT_ON` in `tools/build.py`), Display-Takt auf allen Geräten 60 MHz
+  (`LCD_BAUD`, `4a2b9fa`). Zeigt das Display Rauschen: `lcd_slow_newer = true` in `fm1.toml` (12 MHz nur auf den
+  neueren Geräten, ein volles Bild braucht dann etwa dreimal so lange; Commit `4a2b9fa`).
+- **Geprüft (20.12.):** Host-Tests 15 Dateien, 1506 × ok, Exit-Code 0; Handbuch `--strict` (16 Kapitel, 21 Szenen,
+  210 von 210 Namen); Browser-Emulator (337 239 B wasm); `tools/device_check.py` alle Prüfungen ok. Im Geräte-Abbild:
+  beide JEDEC-Kennungen als Vergleich in `klassik.dis`, M-VAVEs Panel-Register (`B7 01 56 BB 01 18 C0 01 2C`) und
+  Gamma in `klassik.bin` (Offset 180 386 und 180 411).
+- **Speicher, alt gegen neu** (`device_check.py`, beide am 20.12. mit demselben KLASSIK gemessen):
+
+  | Was | `fa7b203` | `290bd39` | Differenz | frei (neu) |
+  | --- | --- | --- | --- | --- |
+  | App (Flash) | 262 208 B | 265 760 B | +3 552 B | 581 564 − 265 760 = 315 804 B (54 %) |
+  | RAM `.data` + `.bss` | 75 672 B | 75 784 B | +112 B | 98 304 − 75 784 = 22 520 B (23 %) |
+  | Pool | 330 244 B | 330 244 B | 0 | 344 064 − 330 244 = 13 820 B |
+  | Update-Loader | 8 340 B | 13 739 B | +5 399 B | (eigener Bereich) |
+  | RAM-Code `.ram_text` | – | 3 408 B | (neue Prüfung) | 32 768 − 3 408 = 29 360 B |
+
+- **Lizenzen:** Der einzige GPL-Teil von fm1-base ist Ableton Link (`link/`, nur mit `link = true`; `build.py`
+  verweigert das ohne GPL-Lizenz der App). KLASSIK nutzt ihn nicht. Einige MPL-Dateien stammen aus GPL-Projekten
+  (Melodee, fm-static) und stehen mit Erlaubnis der Autoren unter MPL-2.0 (`base/LICENSING.md`).
+- **Neu beim Bauen:** `fm1.toml` ohne `author`, `description`, `tags`, `install`, `screenshot` warnt; ein Release-Build
+  verweigert das (`base/docs/FIRMWARE-JSON.md`).
 
 ## Parts: Kosten je Engine und Speicher (Stand 27.10.2026)
 
@@ -568,3 +618,8 @@ Skiff). Jede einzelne Firmware wurde nicht geprüft: Neuheit **unsicher**.
 - Single-Bank-Flash, kein etablierter Rückweg bei abgebrochenem Schreiben (altstrument.org).
 - Jede Firmware muss in den Update-Modus zurückfinden, sonst ist das Gerät für Updates gesperrt
   (github.com/aroum/fm1-custom-fw). fm1-base bringt diesen Weg mit; nie entfernen.
+- Neuere Geräte (Flash UC25HQ80): Firmwares, die nur den alten Flash kennen, speichern nicht, und manche können keine
+  andere Firmware mehr installieren, bis eine USB-Rettung läuft. Der Katalog der Firmware Hub kennzeichnet jede
+  Firmware mit `chip` old, new oder any. Rettungs-Werkzeuge, die den Flash lesen und zurückschreiben: FM-1 Transporter
+  (kurogedelic), MvaveFM1Unbricker (Quixotic7), jl-uboot-tool (kagaimiq). Quelle: learn.adafruit.com/fm-1-firmware-flasher
+  (20.12.2026).

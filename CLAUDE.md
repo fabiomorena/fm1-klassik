@@ -4,8 +4,9 @@ Eigene Firmware für den **M-VAVE FM-1**: mehrere klassische Synth-Engines in ei
 übersichtlichen Oberfläche. Jeder Sound hat eine **Glyphe** (siehe UI-Designsprache). Repo: github.com/fabiomorena/fm1-klassik.
 
 Hardware: JieLi AC791N, 240×240-Farbdisplay, 27 Tasten, 14 Taster mit LEDs, 7 Encoder (SELECT, ALGO, PRESET, K1–K4)
-plus MASTER, 1 MB Flash. **Fabio hat noch kein Gerät**: getestet wird nur im Host-Simulator, im Browser-Emulator und in der CI.
-Nie behaupten, etwas sei auf Hardware getestet.
+plus MASTER, 1 MB Flash. **Fabio hat seit 20.12.2026 ein FM-1, das neuere Modell** (M-VAVE-Logo unter dem Display,
+Flash UC25HQ80 statt Puya P25Q80, RESEARCH.md „Neuere FM-1“). KLASSIK lief darauf noch nicht (kein Paket ohne AC79-SDK):
+getestet wird im Host-Simulator, im Browser-Emulator und in der CI. Nie behaupten, etwas sei auf Hardware getestet, was dort nicht lief.
 
 ## Zusammenarbeit mit Fabio
 - Antworten auf Deutsch. Code, Code-Kommentare und Bezeichner auf Englisch (Stil wie in `base/`).
@@ -80,6 +81,8 @@ for t in firmware/klassik/tests/*.txt; do firmware/klassik/build/host/klassik_ho
   Eine Zeichenfläche ist höchstens 240×144: in Streifen zeichnen.
 - Budget (base/README.md): 581 KB App-Slot, 96 KB RAM für .data/.bss, 336 KB Pool.
 - Den Update-Weg der Plattform nie entfernen oder umgehen (sonst ist ein Gerät ohne Rückweg gesperrt).
+- fm1-base muss das neuere FM-1 kennen: Flash UC25HQ80 (`base/device/fm1_flash_ok.h`, B36014) und `lcd_panel` an
+  (Standard, in `fm1.toml` nie `false`). Stand: `290bd39` (20.12.2026). Vor einem älteren Stand oder einem Paket prüfen.
 - Keine 64-Bit-Multiplikation inline in DSP-Schleifen: Neben Ladebefehlen rechnet der FM-1 dann gelegentlich falsch
   (`base/bsp/docs/CPU.md`). Stattdessen 32 Bit mit Rechenweg, oder eine `noinline`-Hilfsfunktion. Kein `double`.
 - Änderungen nur in `firmware/klassik/`, nie in `base/` oder `engines/`.
