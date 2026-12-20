@@ -101,20 +101,20 @@ Neueste unten. Format: Datum · Entscheidung · Begründung · Status.
 | 03.11. | Handbuch umgestaltet: ein eigener Bereich je Kapitel (dazu Übersicht und Glossar), immer nur einer sichtbar; Seitenleiste mit Gruppen, Symbolen und Kapitelfarbe; im Kapitel Kopfbereich (Gruppe, Nummer, Kurztext, Zahlen) und Karten statt Fließtext (`### ` = Karte, Listen mit fettem Anfang als Kacheln, Tabellen mit Tasten-Kappen); Schrift Barlow Semi Condensed (die des Geräts, schon in `base/assets`), Tiefe durch Verläufe, Schatten und Licht in der Kapitelfarbe. Mixer als erstes Kapitel ohne Fließtext umgeschrieben | Fabio: „keinen Fließtext, sondern eigene Kapitelspaces“, Schrift „wesentlich moderner“, Seitenleiste „ansprechender“, „nicht ganz so flach“; Barlow, weil keine neue Schrift ohne Download da ist | Fabio: „passt erst einmal so, dann alle Kapitel umbauen“ |
 | 03.11. | Handbuch ausgebaut: alle Kapitel in Karten statt Fließtext, neu die Kapitel VA, PD und ORGAN (Parameter aus `engines/src/eng_analog.c`, `eng_phase.c`, `eng_wheel.c`); 16 Kapitel, 21 Szenen mit 90 Schritten, 56 Hörbeispiele. Klang-Aussagen der Szenen als Pegel-Prüfung (REL, ATK, Delay-FDBK, Hall-DECAY, Accent, Mixer). Glossar vollständig: 128 Einträge, alle 210 Display-Namen (neu: „Werte:“, gesucht, nicht verlinkt). Die CI baut das Handbuch mit `--strict`: Eine Szene, die nicht mehr stimmt, oder ein Display-Name ohne Eintrag macht sie rot | Fabio: „passt erst einmal so, dann alle Kapitel umbauen“ | umgesetzt; geprüft: Szenen-Bilder gegen die Texte (Übersichtsblätter), Pegel aus den WAVs |
 | 20.12. | fm1-base von `fa7b203` (25.10.) auf `290bd39` (20.12.) gehoben, darin felucca-bsp `2cd696a` → `033f827`; `lcd_panel` bleibt an (Standard), `lcd_slow_newer` aus. KLASSIK selbst unverändert. App 262 208 → 265 760 B (+3 552 B), RAM 75 672 → 75 784 B (+112 B), Pool unverändert 330 244 B | Fabios FM-1 ist das neuere Modell (M-VAVE-Logo unter dem Display, Flash UC25HQ80). Der alte Stand kannte nur den Puya-Flash: SAVE wäre fehlgeschlagen, die App hätte kein Update über USB angenommen (gegen die Regel „Update-Weg nie umgehen“), und dem Display hätte M-VAVEs Setup gefehlt (RESEARCH.md „Neuere FM-1“) | Fabio: „fang mit fm1-base an“; umgesetzt, Host-Tests (1506), Handbuch `--strict`, Web-Build und Geräte-Prüfung ok; nicht auf Hardware getestet (kein Paket ohne SDK) |
+| 20.12. | Die drei Dateien des AC79-SDK von JieLis eigenem Gitee-Repo geladen (`base/tools/setup_toolchain.sh --only ac79-sdk`, nach `base/.toolchain/ac79-sdk`, von git ignoriert), nicht von einer Kopie Dritter | JieLis GitHub-Repo ist weg; auf Gitee steht das Tag `AC79NN_SDK_V1.2.1_2023-12-13` auf dem getesteten Commit `d179b448`, die SHA-256 stimmen mit `base/tools/build.py` überein | Fabio: „SDK von Gitee laden“; geladen und geprüft, erstes Paket gebaut (`klassik.fwsc` 616 895 B, RESEARCH.md „Geräte-Build“); nicht aufgespielt |
 
 ## Offene Punkte
 
 - `id_prefix = "FM-1_77"` vor dem ersten Release auf Kollisionen prüfen.
 - Ausgangspegel (×32) auf Hardware einmessen.
-- AC79-SDK für das Geräte-Paket: JieLis GitHub-Repo ist weg (404), aber JieLis Gitee-Repo hat den getesteten Commit
-  `d179b448` (Tag `AC79NN_SDK_V1.2.1_2023-12-13`, geprüft 20.12.; RESEARCH.md „Geräte-Build“). Laden über
-  `base/tools/setup_toolchain.sh --only ac79-sdk`: Fabios Entscheidung. Danach das Paket im fm1-emu testen.
+- Das Paket (`klassik.fwsc`) im fm1-emu testen, bevor es aufs Gerät kommt.
 - Gerät ist da (20.12., neueres Modell): darauf läuft SLOOP 2.8.5 mit m-bootloader 2.4 (M-Flasher, RESEARCH.md
   „Neuere FM-1“), nicht M-VAVEs Firmware. Vor dem ersten Aufspielen den ganzen Flash sichern (M-Flasher BACKUP FULL
   FLASH oder ein anderes Rettungs-Werkzeug, RESEARCH.md „Sicherheit beim Flashen“).
 - Zeigt das Display des neueren Geräts Rauschen: `lcd_slow_newer = true` in `fm1.toml` (12 MHz statt 60 MHz).
 - Vor dem ersten Release: `fm1.toml` braucht `author`, `description`, `tags`, `install`, `screenshot`
-  (`base/docs/FIRMWARE-JSON.md`).
+  (`base/docs/FIRMWARE-JSON.md`) und `title = "KLASSIK"`: ohne `title` nennt `firmware.json` die Firmware nach
+  `usb_manufacturer` („fabiomorena“, `display_name` in `base/tools/firmware_json.py`).
 - Lizenz MPL-2.0 bestätigen oder ändern.
 - Kit-Namen „606“, „707“, „808“, „909“ vor dem ersten Release markenrechtlich prüfen (DPMA, USPTO; Roland hat 2019
   Designs von TR-808 und TB-303 angemeldet, RESEARCH.md).

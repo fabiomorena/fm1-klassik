@@ -296,7 +296,12 @@ fwradar.com/p/m-vave-fm-1/custom-firmware, fm1-editor.com/firmware, wero1414.git
 - **SDK wieder bei JieLi (20.12.2026):** `git ls-remote https://gitee.com/Jieli-Tech/fw-AC79_AIoT_SDK.git` zeigt das
   Tag `AC79NN_SDK_V1.2.1_2023-12-13` auf genau dem getesteten Commit `d179b448`. fm1-base pinnt diese Quelle in
   `base/tools/toolchain.lock`; `base/tools/setup_toolchain.sh --only ac79-sdk` holt nur die drei Dateien nach
-  `base/.toolchain/ac79-sdk` und prüft sie per SHA-256 (`SDK_SHA256` in `base/tools/build.py`). Nicht geladen.
+  `base/.toolchain/ac79-sdk` und prüft sie per SHA-256 (`SDK_SHA256` in `base/tools/build.py`). Geladen am 20.12.: `HEAD` = `d179b448`, alle drei SHA-256 gleich den
+  Werten in `build.py` (uboot.boot 14 536 B, cfg_tool.bin 383 B, eq_cfg_hw.bin 655 B); die Warnung „tag … is not a
+  commit“ kommt vom annotierten Tag (`b02c8c9`) und ist harmlos.
+- **Erstes Paket (20.12., fm1-base `290bd39`):** `base/tools/build.py firmware/klassik` → `klassik.fwsc` 616 895 B,
+  Kennung `FM-1_7700`, alle Prüfungen ok (dazu: Registerzugriffe nur in felucca-bsp). `build/firmware.json` nennt
+  die Flash-Bausteine `856014` und `B36014`. Nicht im fm1-emu und nicht auf dem Gerät getestet.
 
 ## Neuere FM-1 und fm1-base-Update (Stand 20.12.2026, ohne Hardware-Test)
 

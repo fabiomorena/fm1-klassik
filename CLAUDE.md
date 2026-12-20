@@ -5,7 +5,7 @@ Eigene Firmware für den **M-VAVE FM-1**: mehrere klassische Synth-Engines in ei
 
 Hardware: JieLi AC791N, 240×240-Farbdisplay, 27 Tasten, 14 Taster mit LEDs, 7 Encoder (SELECT, ALGO, PRESET, K1–K4)
 plus MASTER, 1 MB Flash. **Fabio hat seit 20.12.2026 ein FM-1, das neuere Modell** (M-VAVE-Logo unter dem Display,
-Flash UC25HQ80 statt Puya P25Q80, RESEARCH.md „Neuere FM-1“). KLASSIK lief darauf noch nicht (kein Paket ohne AC79-SDK):
+Flash UC25HQ80 statt Puya P25Q80, RESEARCH.md „Neuere FM-1“). KLASSIK lief darauf noch nicht (Paket seit 20.12. baubar, nicht aufgespielt):
 getestet wird im Host-Simulator, im Browser-Emulator und in der CI. Nie behaupten, etwas sei auf Hardware getestet, was dort nicht lief.
 
 ## Zusammenarbeit mit Fabio
@@ -68,8 +68,10 @@ for t in firmware/klassik/tests/*.txt; do firmware/klassik/build/host/klassik_ho
   Cache: `python3 -m http.server` ließ Chrome nach einem Rebuild die alte `app.wasm` behalten).
 - Geräte-Prüfung ohne Paket (Docker läuft, Toolchain in `~/.jieli/toolchain`):
   `JIELI_TOOLCHAIN=~/.jieli/toolchain .venv/bin/python firmware/klassik/tools/device_check.py`; alle Zeilen „ok“,
-  Exit-Code 0. Zeigt App-Größe, RAM und Pool (Stand: RESEARCH.md „Geräte-Build“). Das Paket
-  (`base/tools/build.py firmware/klassik`) braucht das AC79-SDK: noch nicht geladen (DECISIONS.md).
+  Exit-Code 0. Zeigt App-Größe, RAM und Pool (Stand: RESEARCH.md „Geräte-Build“). Das Paket:
+  `JIELI_TOOLCHAIN=~/.jieli/toolchain .venv/bin/python base/tools/build.py firmware/klassik` → `build/klassik.fwsc`;
+  die drei SDK-Dateien liegen seit 20.12. in `base/.toolchain/ac79-sdk` (`base/tools/setup_toolchain.sh --only ac79-sdk`,
+  JieLis Gitee). Aufs Gerät nur nach Fabios Ja und mit Flash-Backup.
 - Handbuch (nach dem Host-Build): `.venv/bin/python firmware/klassik/tools/gen_manual.py` (mit `--strict` wie die CI,
   sobald das Glossar vollständig ist); ansehen unter `localhost:8000/manual/` (`serve_emu.py`).
 - Der FM-1 hat keine libc: in DSP-Einheiten nur `memset`, `memcpy`, `memcmp` (selbst deklarieren, wie `engines.c`).
