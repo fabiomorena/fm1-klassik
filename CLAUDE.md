@@ -72,6 +72,9 @@ for t in firmware/klassik/tests/*.txt; do firmware/klassik/build/host/klassik_ho
   `JIELI_TOOLCHAIN=~/.jieli/toolchain .venv/bin/python base/tools/build.py firmware/klassik` → `build/klassik.fwsc`;
   die drei SDK-Dateien liegen seit 20.12. in `base/.toolchain/ac79-sdk` (`base/tools/setup_toolchain.sh --only ac79-sdk`,
   JieLis Gitee). Aufs Gerät nur nach Fabios Ja und mit Flash-Backup.
+- Paket im fm1-emu (v0.6.0 in `~/Projects/fm1-emu-0.6.0/…/fm1-live`): `--fwsc firmware/klassik/build/klassik.fwsc
+  --flash-chip uc25hq80`, ohne Fenster `--shot MS --lcd-only` oder `--bench MS` mit `FM1_BENCH_KEYS` (SEL heißt dort
+  `SCL`; ohne Skript drückt `--shot` selbst Tasten). Ergebnisse und Eigenheiten: RESEARCH.md „Paket im fm1-emu“.
 - Handbuch (nach dem Host-Build): `.venv/bin/python firmware/klassik/tools/gen_manual.py` (mit `--strict` wie die CI,
   sobald das Glossar vollständig ist); ansehen unter `localhost:8000/manual/` (`serve_emu.py`).
 - Der FM-1 hat keine libc: in DSP-Einheiten nur `memset`, `memcpy`, `memcmp` (selbst deklarieren, wie `engines.c`).

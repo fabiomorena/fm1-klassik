@@ -346,6 +346,48 @@ fwradar.com/p/m-vave-fm-1/custom-firmware, fm1-editor.com/firmware, wero1414.git
 - **Neu beim Bauen:** `fm1.toml` ohne `author`, `description`, `tags`, `install`, `screenshot` warnt; ein Release-Build
   verweigert das (`base/docs/FIRMWARE-JSON.md`).
 
+## Paket im fm1-emu (Stand 20.12.2026)
+
+- **Werkzeug:** fm1-emu v0.6.0 (github.com/joakimeriksson/fm1-emu, MIT laut `LICENSE`; GitHub erkennt die Lizenz
+  nicht), das Release `fm1-emu-0.6.0-macos-universal.tar.gz` (SHA-256 wie im Release angegeben, ad-hoc-signiert) in
+  `~/Projects/fm1-emu-0.6.0/`, der Quellcode zum Nachlesen in `~/Projects/fm1-emu` (`master` `d9ba627`). Es führt
+  den pi32v2-Maschinencode des Pakets aus (nicht den Mac-Build des Simulators). `--flash-chip uc25hq80` gibt dem
+  Gerät den Flash der neueren FM-1.
+- **Eigenheiten von v0.6.0** (für Skripte, `FM1_BENCH_KEYS`):
+  - `--shot` ohne eigenes Skript hält ab 800 ms die Tasten 21, 25, 28 (C-Dur ab C4) und drückt bei 1200 ms PLAY
+    (`crates/fm1-live/src/main.rs`, `shot`). Ein Pegel ohne eigene Eingabe kommt daher.
+  - Die Taste SEL heißt im Skript `SCL` (oder `3`); `SEL` verwirft v0.6.0 stillschweigend, `master` kennt beide seit
+    `913e6ee` (12.12.).
+  - MASTER steht anfangs auf 900 von 1023 (87 %); `pot:512` = 50 % wie im Simulator. C4 = Taste 21 (F3 + 7).
+- **Boot:** Rack wie im Simulator (`build/host/boot.png`), Ton ab 830 ms.
+- **Speichern über einen Neustart** (`fm1-live --flash FILE`, Preset +2, OCT+, SAVE, Neustart):
+
+  | Paket | Flash | nach SAVE | Flash-Schreibvorgänge | nach dem Neustart |
+  | --- | --- | --- | --- | --- |
+  | fm1-base `fa7b203` | UC25HQ80 | `SAVE FAILED` | 0 | SAW LEAD 01/15, OCT +0 (verloren) |
+  | fm1-base `290bd39` | UC25HQ80 | `SAVED` | 4 | SQR BASS 03/15, OCT +1 |
+  | fm1-base `290bd39` | Puya P25Q80 | `SAVED` | 4 | SQR BASS 03/15, OCT +1 |
+
+  Der Emulator bildet also den Fehler des alten Stands nach (RESEARCH.md „Neuere FM-1“), der neue behebt ihn.
+- **Klang:** je Part C4, Velocity 100, MASTER 50 %, derselbe Ablauf im Simulator (`wav`). Tonhöhe gleich, Pegel
+  innerhalb von ±1 dB:
+
+  | Part | Spitze Emulator | Spitze Simulator | RMS Emulator − Simulator | f0 |
+  | --- | --- | --- | --- | --- |
+  | VA SAW LEAD | −32,2 dBFS | −31,5 dBFS | −0,7 dB | 262,5 Hz |
+  | DRUMS 606 (BD) | −26,6 dBFS | −26,1 dBFS | +0,9 dB | – |
+  | ACID LINE | −28,0 dBFS | −28,0 dBFS | 0,0 dB | 260,9 Hz |
+  | FM6 E.PIANO | −30,2 dBFS | −29,3 dBFS | +0,1 dB | 262,5 Hz |
+  | PD BRASS | −29,0 dBFS | −28,3 dBFS | −0,8 dB | 262,5 Hz |
+  | ORGAN FULL ORGAN | −32,2 dBFS | −31,4 dBFS | +0,2 dB | 130,9 Hz |
+
+- **Realistische Zeiten** (`FM1_STRICT=1`: gemessene Takte je Befehl, Flash-Cache, LCD-Transfers): derselbe Ablauf ohne
+  ausgefallenen Audioblock („starved: 0“), Spitzen innerhalb von 0,1 dB des normalen Laufs. **Unsicher:** Der
+  Emulator rechnet mit 240 MHz, fm1-base stellt den Takt auf M-VAVEs 360 MHz (`base/bsp/chip/fm1_clock.h`); geprüft
+  sind nur einzelne Noten, keine Last mit vielen Stimmen.
+- **Nicht geprüft:** die echte Hardware (Display-Setup, Codec, Tasten-Sensorik, Akku); im Emulator die Akku-Anzeige
+  (mal voll, mal leer, nicht untersucht).
+
 ## Parts: Kosten je Engine und Speicher (Stand 27.10.2026)
 
 - **Kosten je Stimme**, gemessen im Host-Simulator auf dem Mac (M3, `-O2`). `kl_render` über 4000 Blöcke (2,9 s Klang),
