@@ -374,6 +374,38 @@ fwradar.com/p/m-vave-fm-1/custom-firmware, fm1-editor.com/firmware, wero1414.git
   laufen auf dem neueren FM-1 M-VAVEs Display-Setup (`lcd_panel`, 60 MHz), die Audio-Ausgabe und das Speichern auf
   dem UC25HQ80. Nicht berichtet: alle sechs Parts, Taster und Drehregler, Anschlagdynamik, Knacken oder Aussetzer,
   Rechenlast mit vielen Stimmen, Pegel (×32) gegen das Gerät.
+- **Speichern, offen** (Fabio, 20.12., später): `SAVED` stand da, nach Schalter aus/an war alles weg. Im Simulator
+  nicht nachzustellen (dieselben Protokollschritte, SAVE, `power`: alles behalten). `st_save` liest jede Kopie zurück
+  und meldet `SAVED` nur, wenn sie stimmt (`base/device/storage.c`), die Daten lagen also im Flash. Beobachtet über
+  `fm1_remote.py log`: nach einem Start mit dem Schalter `reset p3 01 src 00000001`, `power boot 77 44 00 00 fix 1`;
+  nach dem Neustart durch das Update `src 00000020`, `power boot FB 44 A5 C0 fix 0`, und die Einstellungen waren da
+  (Part 3 ACID USER, Oktave −2). Vermutung, **unbestätigt**: Beim Start mit dem Schalter erkennt fm1-base den Flash
+  nicht immer (`flash_ok` aus der JEDEC-Kennung), lädt dann nichts und speichert nicht. Prüfung: nach einem Start
+  ohne Einstellungen zeigt SAVE `SAVE FAILED`; sonst ein Flash-Abbild (M-Flasher) mit den Sektoren `0xFC000`/`0xFD000`.
+
+## Dauerton nach dem Klick des Loopers (Stand 20.12.2026)
+
+- **Befund** (Fabio, 20.12., auf dem Gerät und vorher im Browser-Emulator): ein „fieser Sinuston“, auch wenn nichts
+  spielt; MASTER regelt ihn; er kommt erst nach dem Spielen und bleibt.
+- **Nachgemessen im Simulator:** die Protokollschritte von `docs/tests/GERAET.md` nachgespielt, nach jedem 4 s Pause,
+  dann der Ausgangspegel über 1 s (`expect outl`) und die Stimmen: bis zum Looper 0; ab dem ersten Looper-Schritt
+  (REC mit Vorzähler) ein Rest von 2 510 bei 0 Stimmen, der nicht mehr verschwindet. Aufgenommen: ein reiner Sinus,
+  1 520 Hz (Periode 29 Samples), 9 LSB = −71 dBFS bei MASTER 50 %, links = rechts. Bei vollem MASTER ×4 (Verstärkung
+  quadratisch: 1² / 0,5² = 4, +12 dB), also etwa −59 dBFS. Die 71 Presets allein lassen keinen Ton stehen (nach 2,4 s
+  klingen nur DRUMS 6, FM6 2 und 7 normal aus).
+- **Ursache:** die Hüllkurve des Klicks (`lp_step` in `app.c`): `ck_env -= ck_env >> 9` wird unter 512 null; die
+  Hüllkurve blieb bei 511 stehen, die Schwelle `ck_env > 30` blieb wahr, und der Oszillator des Klicks lief mit
+  511 / 32767 = 1,6 % seines Pegels für immer weiter (1,5 kHz nach dem Klick auf der Eins, sonst 1 kHz), auch bei
+  gestopptem Looper.
+- **Reparatur:** `ck_env -= (ck_env >> 9) + 1`: 48 ms bis 1/64 (ln 64 = 4,16 Zeitkonstanten zu 11,6 ms), dann 481
+  Samples = 11 ms bis zur Schwelle; der Klick ist nach ~59 ms still. Neuer Host-Test am Ende von `tests/looper.txt`
+  (vorher −70,5 dBFS, jetzt −180 dBFS); im Nachbau der Protokollschritte nach allen elf Schritten 0. Im fm1-emu
+  (Geräte-Code, MASTER 50 %): vorher 6 LSB (−74,7 dBFS) bei gestopptem Looper, jetzt 0; der Klick selbst unverändert
+  (−34,5 dBFS). App 265 760 → 265 764 B, Paket `klassik.fwsc` SHA-256 `f9c8d3d2…`.
+- **Auf dem Gerät** (20.12.): aus dem laufenden KLASSIK aufgespielt (`fm1_install.py` ohne Rettungsmenü; Fabio hat die
+  Ausgabe nicht geschickt). Fabio: „kein Sinuston wenn man aufhört“. Weil das alte Paket den Ton noch hätte, läuft das
+  neue: fm1-base `290bd39` nimmt auf dem UC25HQ80 Updates aus der laufenden App an (der zweite Teil der Korrektur,
+  RESEARCH.md „Neuere FM-1“).
 
 ## Paket im fm1-emu (Stand 20.12.2026)
 

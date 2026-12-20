@@ -293,3 +293,19 @@ expect lstate 0
 expect bars 0
 expect events 0
 expect tempo 120
+# the click dies away: after the count-in's clicks and a stop the output is silent again (its envelope once stopped
+# falling at 511 / 32767, and its sine sounded on forever, 1.5 kHz at -71 dBFS with MASTER at half)
+expect click 1
+tap REC
+wait 30
+expect lstate 1
+wait 2100
+expect lstate 2
+tap PLAY
+wait 30
+expect lstate 0
+expect voices 0
+wait 1000
+peakreset
+wait 500
+expect peak_db_max -120

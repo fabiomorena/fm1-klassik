@@ -1138,8 +1138,8 @@ static void lp_fire(int p, uint32_t to16, uint32_t len)   /* a part's notes befo
     lp.cur[p] = (uint16_t)i;
 }
 
-/* the click: a sine that dies away in ~40 ms, 1.5 kHz on a bar's first beat, 1 kHz on the others (ck_e is
- * 2 sin(pi f / 44100), Q15) */
+/* the click: a sine that dies away in ~40 ms (silent after ~59 ms: 48 ms down to 1/64, 11 ms on to the end), 1.5 kHz
+ * on a bar's first beat, 1 kHz on the others (ck_e is 2 sin(pi f / 44100), Q15) */
 static void click_start(int accent)
 {
     ck_e = accent ? 6990 : 4665;
@@ -1195,7 +1195,8 @@ static void lp_step(int32_t *ck)                     /* render: one step of 32 f
         if (ck_env > 30) {
             ck_s += ck_e * ck_c >> 15;
             ck_c -= ck_e * ck_s >> 15;
-            ck_env -= ck_env >> 9;                   /* 11.6 ms a step of 1/e */
+            ck_env -= (ck_env >> 9) + 1;             /* 11.6 ms a step of 1/e; the + 1 takes it below 512 too,
+                                                      * where >> 9 is 0 (it stopped at 511: a sine on forever) */
             ck[i] = ck_s * ck_env >> 15;
         } else {
             ck[i] = 0;

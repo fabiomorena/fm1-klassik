@@ -103,6 +103,7 @@ Neueste unten. Format: Datum · Entscheidung · Begründung · Status.
 | 20.12. | fm1-base von `fa7b203` (25.10.) auf `290bd39` (20.12.) gehoben, darin felucca-bsp `2cd696a` → `033f827`; `lcd_panel` bleibt an (Standard), `lcd_slow_newer` aus. KLASSIK selbst unverändert. App 262 208 → 265 760 B (+3 552 B), RAM 75 672 → 75 784 B (+112 B), Pool unverändert 330 244 B | Fabios FM-1 ist das neuere Modell (M-VAVE-Logo unter dem Display, Flash UC25HQ80). Der alte Stand kannte nur den Puya-Flash: SAVE wäre fehlgeschlagen, die App hätte kein Update über USB angenommen (gegen die Regel „Update-Weg nie umgehen“), und dem Display hätte M-VAVEs Setup gefehlt (RESEARCH.md „Neuere FM-1“) | Fabio: „fang mit fm1-base an“; umgesetzt, Host-Tests (1506), Handbuch `--strict`, Web-Build und Geräte-Prüfung ok; nicht auf Hardware getestet (kein Paket ohne SDK) |
 | 20.12. | Die drei Dateien des AC79-SDK von JieLis eigenem Gitee-Repo geladen (`base/tools/setup_toolchain.sh --only ac79-sdk`, nach `base/.toolchain/ac79-sdk`, von git ignoriert), nicht von einer Kopie Dritter | JieLis GitHub-Repo ist weg; auf Gitee steht das Tag `AC79NN_SDK_V1.2.1_2023-12-13` auf dem getesteten Commit `d179b448`, die SHA-256 stimmen mit `base/tools/build.py` überein | Fabio: „SDK von Gitee laden“; geladen und geprüft, erstes Paket gebaut (`klassik.fwsc` 616 895 B, RESEARCH.md „Geräte-Build“); nicht aufgespielt |
 | 20.12. | Pakete vor dem Gerät im fm1-emu prüfen (v0.6.0, Release-Binary, `--flash-chip uc25hq80`): Boot, Speichern über einen Neustart, Klang aller sechs Engines gegen den Simulator, `FM1_STRICT=1` | er führt den Maschinencode des Pakets aus und bildet den Flash der neueren FM-1 nach; Gegenprobe: das Paket mit dem alten fm1-base zeigt dort `SAVE FAILED` | Fabio: „fm1-emu laden und Paket testen“; alles bestanden (RESEARCH.md „Paket im fm1-emu“), nicht auf Hardware |
+| 20.12. | Klick des Loopers: Die Hüllkurve fällt jetzt bis zur Schwelle (`ck_env -= (ck_env >> 9) + 1` in `lp_step`); der Klick ist nach ~59 ms still | Fabio hörte auf dem Gerät und im Browser-Emulator einen Sinuston, auch ohne Spielen; gemessen: nach dem ersten Klick ein Dauerton von 1,5 kHz bei 1,6 % des Klick-Pegels, weil `ck_env >> 9` unter 512 null wird (RESEARCH.md „Dauerton“) | Fabio: „repariere den Sinuston“; umgesetzt, Host-Test (`tests/looper.txt`), Simulator, Handbuch, Geräte-Prüfung und fm1-emu ok; auf dem Gerät aus dem laufenden KLASSIK aufgespielt, Fabio: „kein Sinuston wenn man aufhört“ |
 
 ## Offene Punkte
 
@@ -110,6 +111,8 @@ Neueste unten. Format: Datum · Entscheidung · Begründung · Status.
 - Ausgangspegel (×32) auf Hardware einmessen.
 - Rechenlast mit vielen Stimmen im fm1-emu (`FM1_STRICT=1`) messen; der Emulator rechnet mit 240 MHz, das Gerät mit
   360 MHz (RESEARCH.md „Paket im fm1-emu“).
+- Speichern auf dem Gerät: `SAVED`, aber nach Schalter aus/an alles weg (RESEARCH.md „Erste Prüfung auf dem Gerät“);
+  Ursache offen, Messungen am Gerät laufen.
 - KLASSIK läuft seit 20.12. auf Fabios FM-1 (vorher SLOOP 2.8.5, Flash mit M-Flasher gesichert; RESEARCH.md
   „Aufspielen“). Geprüft: Farben, Ton, SAVE über einen Neustart. Offen auf dem Gerät: alle Parts, Taster und
   Drehregler, Anschlagdynamik, Looper, Effekte, MIDI, Rechenlast mit vielen Stimmen.
