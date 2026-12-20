@@ -309,10 +309,12 @@ fwradar.com/p/m-vave-fm-1/custom-firmware, fm1-editor.com/firmware, wero1414.git
   v0.12.1 im Download-Modus (Bildschirmfoto von Fabio, 20.12.): Flash `0xB36014` (new) · 1 MiB (= UC25HQ80,
   `base/tools/fm1_install.py` `FLASH_PARTS`), Chip-Key `0x980F` (wie bei Adafruit für beide Modelle), Firmware
   **SLOOP 2.8.5** (eine Community-Firmware, nicht M-VAVEs V15/V16), Bootloader **m-bootloader 2.4-395e6cc**
-  (jvitkauskas/m-bootloader, MIT; dieselbe Version liegt in `base/web/m-bootloader/`). Mit m-bootloader gilt laut
-  `base/template/docs/MANUAL.md`: REC beim Einschalten = Update-Modus, den der Installer erreicht; PLAY = dessen
-  Rettungsmenü. Laut `base/README.md` („A bigger app slot“) installiert sein MIDI-Modus ein Paket auch ohne den
-  Update-Loader der Firmware.
+  (jvitkauskas/m-bootloader, MIT; dieselbe Version liegt in `base/web/m-bootloader/`). Mit m-bootloader (README
+  und `docs/SPEC.md` des m-bootloader, gelesen 20.12.): REC beim Einschalten = Download-Modus des Chips (für
+  M-Flasher); PLAY beim Einschalten = Rettungsmenü (OCT−/OCT+ bewegen, PLAY wählt), darin MIDI MODE: ein USB-MIDI-Gerät
+  „FM-1 Update“, das sich als `ota-FM-1_900` meldet und Pakete von Felucca-Installern annimmt (`base/tools/fm1_install.py`
+  stammt davon ab). `base/template/docs/MANUAL.md` sagt dagegen, der Installer erreiche das FM-1 nach REC: laut
+  m-bootloader nicht so.
 - **Was der alte Stand fm1-base `fa7b203` (25.10.) darauf getan hätte** (Code geprüft, nicht auf dem Gerät):
   - `device/main_fm1.c:847` nahm nur 0x856014 (Puya) an, sonst `flash_ok` = 0: Speichern gibt −9 zurück
     (`device/plat_fm1.c:333`), KLASSIK zeigt `SAVE FAILED` (`app.c`, `save`), nichts übersteht das Ausschalten.
@@ -345,6 +347,33 @@ fwradar.com/p/m-vave-fm-1/custom-firmware, fm1-editor.com/firmware, wero1414.git
   (Melodee, fm-static) und stehen mit Erlaubnis der Autoren unter MPL-2.0 (`base/LICENSING.md`).
 - **Neu beim Bauen:** `fm1.toml` ohne `author`, `description`, `tags`, `install`, `screenshot` warnt; ein Release-Build
   verweigert das (`base/docs/FIRMWARE-JSON.md`).
+
+## Aufspielen über den m-bootloader (Stand 20.12.2026)
+
+- **Weg:** PLAY beim Einschalten → Rettungsmenü → MIDI MODE → `.venv/bin/python base/tools/fm1_install.py --classic
+  firmware/klassik/build/klassik.fwsc`. Der MIDI-Modus liest das Paket zweimal: erst prüfen (Chip-Schlüssel ab
+  `0x4000`, CRC), dann je Sektor löschen, schreiben, prüfen; `0x4000` zuletzt. Geschrieben wird nur
+  `[0x4000, Größe)`: Bootloader und Schlüsselbereich `0xFF000` bleiben (m-bootloader `docs/SPEC.md` §11.6). Vor dem
+  Löschen ändert eine Ablehnung nichts; ein abgebrochenes Schreiben lässt das Menü beim nächsten Start von selbst im
+  MIDI-Modus öffnen.
+- **Installer:** `fm1_install.py` behandelt `ota-…` als Gerät im Update-Modus (`Identity.loader`) und schreibt direkt;
+  das Modell aus `model_of` ist `FM-1` wie beim Paket `FM-1_7700`. Den schnellen Weg (cmd `0x31`) kennt der
+  m-bootloader nicht; ohne Antwort fällt der Installer nach 0,5 s auf den klassischen zurück (`fast_hello`),
+  `--classic` lässt den Versuch weg. Der Portname „FM-1 Update“ passt zu `PORT_RE` (`base/tools/fm1ports.py`).
+- **Python:** `mido` 1.3.3 und `python-rtmidi` 1.5.8 (die Versionen aus `base/pyproject.toml`) am 20.12. in `.venv`
+  installiert; für Python 3.15 gibt es kein fertiges Rad, pip hat `python-rtmidi` aus dem Quellcode gebaut.
+- **Erster Start:** Daten von SLOOP liegen bei `0xDC000` (der Platz von `OBJ_PANEL`); fm1-base nimmt nur Einträge
+  mit eigener Kennung und Prüfsumme, sonst die Standardbelegung der Taster (`base/device/panel.c`). Hardware-
+  Kalibrierung: OCT− und OCT+ beim Einschalten. Auf dem Gerät nicht geprüft.
+- **Ausgeführt am 20.12.2026** auf Fabios FM-1 (UC25HQ80, SLOOP 2.8.5 vorher, Flash vorher mit M-Flasher gesichert):
+  `--info` → `ota-FM-1_900  [update loader (update not finished)]  port: FM-1 Update`; die Installation von
+  `klassik.fwsc` (SHA-256 `a7e0b45b…`, wie im fm1-emu geprüft) endete mit `restarting` und
+  `done: the FM-1 runs FM-1_7700` (der Installer fragt die Kennung nach dem Neustart ab). Fabio: „klassik ist auf der
+  fm1“.
+- **Erste Prüfung auf dem Gerät** (Fabio, 20.12.): „Farben stimmen, Ton kommt, SAVED bleibt nach Neustart“. Damit
+  laufen auf dem neueren FM-1 M-VAVEs Display-Setup (`lcd_panel`, 60 MHz), die Audio-Ausgabe und das Speichern auf
+  dem UC25HQ80. Nicht berichtet: alle sechs Parts, Taster und Drehregler, Anschlagdynamik, Knacken oder Aussetzer,
+  Rechenlast mit vielen Stimmen, Pegel (×32) gegen das Gerät.
 
 ## Paket im fm1-emu (Stand 20.12.2026)
 

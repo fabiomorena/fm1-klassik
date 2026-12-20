@@ -110,9 +110,9 @@ Neueste unten. Format: Datum · Entscheidung · Begründung · Status.
 - Ausgangspegel (×32) auf Hardware einmessen.
 - Rechenlast mit vielen Stimmen im fm1-emu (`FM1_STRICT=1`) messen; der Emulator rechnet mit 240 MHz, das Gerät mit
   360 MHz (RESEARCH.md „Paket im fm1-emu“).
-- Gerät ist da (20.12., neueres Modell): darauf läuft SLOOP 2.8.5 mit m-bootloader 2.4 (M-Flasher, RESEARCH.md
-  „Neuere FM-1“), nicht M-VAVEs Firmware. Vor dem ersten Aufspielen den ganzen Flash sichern (M-Flasher BACKUP FULL
-  FLASH oder ein anderes Rettungs-Werkzeug, RESEARCH.md „Sicherheit beim Flashen“).
+- KLASSIK läuft seit 20.12. auf Fabios FM-1 (vorher SLOOP 2.8.5, Flash mit M-Flasher gesichert; RESEARCH.md
+  „Aufspielen“). Geprüft: Farben, Ton, SAVE über einen Neustart. Offen auf dem Gerät: alle Parts, Taster und
+  Drehregler, Anschlagdynamik, Looper, Effekte, MIDI, Rechenlast mit vielen Stimmen.
 - Zeigt das Display des neueren Geräts Rauschen: `lcd_slow_newer = true` in `fm1.toml` (12 MHz statt 60 MHz).
 - Vor dem ersten Release: `fm1.toml` braucht `author`, `description`, `tags`, `install`, `screenshot`
   (`base/docs/FIRMWARE-JSON.md`) und `title = "KLASSIK"`: ohne `title` nennt `firmware.json` die Firmware nach
