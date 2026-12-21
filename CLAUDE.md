@@ -5,7 +5,7 @@ Eigene Firmware für den **M-VAVE FM-1**: mehrere klassische Synth-Engines in ei
 
 Hardware: JieLi AC791N, 240×240-Farbdisplay, 27 Tasten, 14 Taster mit LEDs, 7 Encoder (SELECT, ALGO, PRESET, K1–K4)
 plus MASTER, 1 MB Flash. **Fabio hat seit 20.12.2026 ein FM-1, das neuere Modell** (M-VAVE-Logo unter dem Display,
-Flash UC25HQ80 statt Puya P25Q80, RESEARCH.md „Neuere FM-1“). KLASSIK lief darauf ab 20.12. (über den MIDI-Modus des m-bootloader, RESEARCH.md „Aufspielen“), seit 21.12. ist dort OberVave; was auf dem Gerät geprüft ist, steht in RESEARCH.md:
+Flash UC25HQ80 statt Puya P25Q80, RESEARCH.md „Neuere FM-1“). KLASSIK läuft darauf seit 20.12. (über den MIDI-Modus des m-bootloader, RESEARCH.md „Aufspielen“; am 21.12. kurz OberVave, dann wieder KLASSIK); was auf dem Gerät geprüft ist, steht in RESEARCH.md:
 getestet wird im Host-Simulator, im Browser-Emulator und in der CI. Nie behaupten, etwas sei auf Hardware getestet, was dort nicht lief.
 
 ## Zusammenarbeit mit Fabio

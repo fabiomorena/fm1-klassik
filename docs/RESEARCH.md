@@ -483,6 +483,20 @@ fwradar.com/p/m-vave-fm-1/custom-firmware, fm1-editor.com/firmware, wero1414.git
   UC25HQ80 (ihr README), im Hub-Katalog `"chip": "new"`. Auf Fabios Gerät (21.12., OberVave 4.0): ein Hallo
   `F0 7D 46 53 01 F7` brachte 1181 Zeilen-Nachrichten, alle 240 Zeilen, das Bild der Seite PERFORM.
   Big-Screen-Fassungen weiterer Firmwares baut laut README aikellogg.com („Make a Big Screen“, nicht geprüft).
+- **Bedienen mit der Maus** (Fabio, 21.12., OberVave 4.0): Das Bild kommt, aber Klicks auf Taster, Tasten und Knobs
+  tun nichts, auch kein Ton. Grund im Code: Big Screen schickt einen Klick als `F0 7D 46 53 07 id down F7` (Taste),
+  `… 04 …` (Drehen), `… 06 …` (MASTER) (`src/knobs.rs`), bei fm1-base über dessen eigene Fernbedienung (`src/main.rs`
+  `send_remote`, `src/fm1base.rs`). OberVave nimmt nur das 6 Byte lange Hallo an (`sm_sysex` in
+  `firmware/src/screen_mirror/screen_mirror.c`, `mirror_poll` in `obv_mirror.h`). fm1-bases Spiegel nimmt Taster,
+  Tasten, Drehen und MASTER an (cmd 0x54, `base/device/mirror.c`); laut README funktionieren Big Knobs und Key Lights
+  daher mit fm1-base-Firmwares wie KLASSIK.
+- **KLASSIK auf dem Gerät mit Big Screen** (21.12., aus dem laufenden OberVave mit `fm1_install.py` aufgespielt, danach
+  `FM-1_7700  [running]  port: KLASSIK FM-1`): Bild kommt; ein Klick auf eine Taste im Streifen spielt einen Ton;
+  die Lichter im Streifen leuchten mit; die Knobs (Ansicht „Knobs“) gehen (Fabio, Bildschirmfoto der Seite ARP).
+  Klicks auf die Taster: nicht eindeutig berichtet. Ob Tasten am FM-1 bei offener App verzögern: nicht geprüft.
+  Nach dem Aufspielen zeigte KLASSIK einen gespeicherten Stand (Part 3 ACID gewählt, ARP auf Part 3–6, Part 5
+  ORGAN), nicht die Grundeinstellung: OberVave hat KLASSIKs Speicher offenbar nicht überschrieben (nicht im Flash
+  nachgesehen).
 - **Unsicher, auf dem Gerät prüfen:** Solange eine Anzeige verbunden ist, wartet ein Bild bis zu 150 ms auf Platz in
   der USB-Leitung (`MR_PUMP_MS`). Dabei warten auch die Tasten und der MIDI-Eingang der Hauptschleife
   (`base/device/mirror.c:116–122`). Klang, Looper und Arp laufen im Audio-Interrupt und warten nicht. Ohne Anzeige
