@@ -490,6 +490,30 @@ fwradar.com/p/m-vave-fm-1/custom-firmware, fm1-editor.com/firmware, wero1414.git
   UC25HQ80 (ihr README), im Hub-Katalog `"chip": "new"`. Auf Fabios Gerät (21.12., OberVave 4.0): ein Hallo
   `F0 7D 46 53 01 F7` brachte 1181 Zeilen-Nachrichten, alle 240 Zeilen, das Bild der Seite PERFORM.
   Big-Screen-Fassungen weiterer Firmwares baut laut README aikellogg.com („Make a Big Screen“, nicht geprüft).
+- **Felucca 1.8.5 und die Wege zu Big Screen** (gelesen 21.12.2026): Mit Felucca 1.8.5 (`FM-1_918`) zeigt Big Screen
+  „This FM-1 runs another firmware … doesn't send its screen“ und schlägt zwei Wege vor (Fabios Bildschirmfoto).
+  - **aikellogg.com, „Big Screen Firmwares“** (Patrick Kellogg, der Autor von Big Screen): fertige, inoffizielle
+    Fassungen von Hub-Firmwares, „the released version, with only the Big Screen, Big Knobs and Key Lights code
+    added“; die Änderungen als Patch je Build, unter der Lizenz der Firmware (Seiten-Skript `assets/index-*.js`).
+    Laut `bigscreen/builds.json`: 245 gebaut, 18 „squeeze“ (verkleinert), 60 schon mit Big Screen, 216 nicht
+    verfügbar. Felucca 1.8.5: `state: built`, `chip: new`, 612 216 B, SHA-256 `d302f145…`, Paket und Patch unter
+    `pfkellogg.github.io/fm1-big-screen-builds/fw/felucca-1.8.5-bigscreen.{fwsc,patch}`. Aufspielen laut Seite mit
+    M-Flasher, Rückweg über das Original aus der Hub. Geladen am 21.12.: SHA-256 und Größe stimmen mit der Liste;
+    `fm1_install.py` nimmt es an (Felucca-Loader im Paket), Kennung **`FM-1_900`** statt `FM-1_918` wie das
+    Original. Der Patch ändert `felucca.c`, `lcd.c`, `main.c`, `fm1_input.h`, `usb.c` und bringt den Spiegel mit
+    (`fm1bs_mirror.c`, `screen_mirror.c`); in `usb.c` erkennt er nur `F0 7D 'F' 'S'` (6–8 B), die Update-Nachrichten
+    gehen weiter an ihren Zweig. **Am Gerät (21.12., abends):** aus dem laufenden Felucca 1.8.5 mit `fm1_install.py`
+    aufgespielt (Big Screen vorher beendet); Fabio: „hat geklappt, Big Screen zeigt Felucca“. Knobs, Lichter und
+    Klicks nicht berichtet.
+  - **M-VAVEs „Official Open“** (`github.com/m-vave/fm1_open`, V14 vom 19.10.2026; Lizenz der App GPLv3 mit
+    Ausnahme für das SDK, die Klang-Engine nur als Binär-SDK): M-VAVEs eigene, offene Firmware (8 Spuren, 8
+    Sample-Plätze, DX7-Bibliothek), installiert über die „FM1 Workbench“ (`open.m-vave.com/fm1-workbench`); „Force
+    flash (migrate from other firmware)“ ist laut README nur mit ausgewählten Firmwares geprüft, „not a guarantee“.
+    Big Screens eigene Firmware ist Official Open plus Spiegel (`pfkellogg/fm1_open`, Branch `screen-out`).
+    Das Paket bringt einen eigenen Boot-Bereich mit (`sdk/Package.cs`, `BuildFlash`: `uboot.boot`,
+    `boot-config.bin`); dass der m-bootloader danach weg ist, ist **wahrscheinlich, nicht geprüft** (vgl. „Sicherheit
+    beim Flashen“). Ob Official Open den UC25HQ80 kennt, war im Quellcode nicht zu finden (keine Treffer für
+    `B36014`/`UC25HQ80`; der Flash-Zugriff kann im Binär-SDK liegen).
 - **Bedienen mit der Maus** (Fabio, 21.12., OberVave 4.0): Das Bild kommt, aber Klicks auf Taster, Tasten und Knobs
   tun nichts, auch kein Ton. Grund im Code: Big Screen schickt einen Klick als `F0 7D 46 53 07 id down F7` (Taste),
   `… 04 …` (Drehen), `… 06 …` (MASTER) (`src/knobs.rs`), bei fm1-base über dessen eigene Fernbedienung (`src/main.rs`
