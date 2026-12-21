@@ -12,6 +12,8 @@ gen = ["../../engines/tools/gen_engine_tables.py {gen}/fe_tables.h",   # the eng
        "tools/gen_acid_tables.py --fs 44100 {gen}/acid_tables.h"]     # Open303's
 words = "words.tsv"
 ble = false                     # no Bluetooth yet: more room for the engines
+mirror = true                   # the screen mirrored over USB (FM-1 Big Screen, fm1-base's mirror page); app.h
+                                # MR_SEGW keeps its pool spare
 # the site (base/tools/make_site.py)
 tagline = "classic synth sounds, one rack"
 repo = "https://github.com/fabiomorena/fm1-klassik"

@@ -5,7 +5,7 @@ Eigene Firmware für den **M-VAVE FM-1**: mehrere klassische Synth-Engines in ei
 
 Hardware: JieLi AC791N, 240×240-Farbdisplay, 27 Tasten, 14 Taster mit LEDs, 7 Encoder (SELECT, ALGO, PRESET, K1–K4)
 plus MASTER, 1 MB Flash. **Fabio hat seit 20.12.2026 ein FM-1, das neuere Modell** (M-VAVE-Logo unter dem Display,
-Flash UC25HQ80 statt Puya P25Q80, RESEARCH.md „Neuere FM-1“). KLASSIK läuft darauf seit 20.12. (über den MIDI-Modus des m-bootloader, RESEARCH.md „Aufspielen“); was dort geprüft ist, steht in RESEARCH.md:
+Flash UC25HQ80 statt Puya P25Q80, RESEARCH.md „Neuere FM-1“). KLASSIK lief darauf ab 20.12. (über den MIDI-Modus des m-bootloader, RESEARCH.md „Aufspielen“), seit 21.12. ist dort OberVave; was auf dem Gerät geprüft ist, steht in RESEARCH.md:
 getestet wird im Host-Simulator, im Browser-Emulator und in der CI. Nie behaupten, etwas sei auf Hardware getestet, was dort nicht lief.
 
 ## Zusammenarbeit mit Fabio
@@ -41,7 +41,7 @@ getestet wird im Host-Simulator, im Browser-Emulator und in der CI. Nie behaupte
 | `firmware/klassik/dsp/klassik_dsp.h` | Schnittstelle App ↔ DSP |
 | `firmware/klassik/dsp/fx.c` | Send-Effekte (o2-Einheit, MPL-2.0): Ping-Pong-Delay (in float gerechnet, Leitungen 16 Bit), PRE vor dem Hall, Schlafen ohne Send; Puffer gibt die App (Pool) |
 | `firmware/klassik/dsp/hall/` | Rings' Hall nach C portiert (o2-Einheit, MIT, `float`, `FxEngine<32768, 16 Bit>`); Änderungen im Dateikopf von `hall.c` |
-| `firmware/klassik/fm1.toml` | Build-Einstellungen (o2: `engines.c`, `msfa.c`, `drums.c`, `acid.c`, `fx.c`, `hall.c`; include; gen für `fe_tables.h`, `fm6_tables.h` und `acid_tables.h`) |
+| `firmware/klassik/fm1.toml` | Build-Einstellungen (o2: `engines.c`, `msfa.c`, `drums.c`, `acid.c`, `fx.c`, `hall.c`; include; gen für `fe_tables.h`, `fm6_tables.h` und `acid_tables.h`; `mirror = true`: Display über USB für FM-1 Big Screen, dazu `MR_SEGW` 80 und `APP_REDRAW` in `app.h`, RESEARCH.md „Bildschirm am Computer“) |
 | `firmware/klassik/tests/*.txt` | Host-Tests (Syntax: Kopfkommentar von `base/host/plat_host.c`; eigene Prüfungen über `app_expect`) |
 | `firmware/klassik/docs/MANUAL.md`, `GLOSSARY.md` | Handbuch: Kapitel (`## ` Kapitel, darunter `<!-- chapter: Gruppe \| Symbol \| Farbe -->`, erster kurzer Absatz = Kurztext, `### ` = Karte, `<!-- scene: NAME -->` = Szene; Stichpunkte statt Fließtext, Format im Kopf von `tools/gen_manual.py`) und Glossar (`## Gruppe`, `### Begriff`, Format im Dateikopf) |
 | `firmware/klassik/docs/scenes/*.txt` | Szenen des Handbuchs: Host-Skripte in Schritten (`#: Titel`, `## Text`, `#> hear`), laufen als Tests |

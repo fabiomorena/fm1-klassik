@@ -3480,6 +3480,7 @@ static void input(void)
 }
 
 void app_input_only(void) { input(); }
+void app_redraw(void) { ui.redraw = 1; }          /* the mirror lost a part: the whole screen again */
 
 /* ------------------------------------------------------------- the glyph --- */
 static uint16_t mix565(uint16_t a, uint16_t b, uint32_t t)   /* a over b, t / 256 of a */

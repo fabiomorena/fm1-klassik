@@ -11,6 +11,13 @@
 #define APP_BLOCK 256u                   /* frames per audio block: 5.8 ms at 44.1 kHz, 8 engine blocks of 32 */
 #define APP_TOUCH                        /* velocity and pressure from the keys (lib/touch.h) */
 
+/* the screen mirrored over USB (fm1.toml mirror = true: base/device/mirror.c; FM-1 Big Screen and fm1-base's mirror
+ * page show it): what the link dropped, drawn again (app_redraw); a row's changed parts sent in 80-pixel segments,
+ * not 30 (4 B a segment of each row in the pool: 240 x 3 x 4 = 2880 B, not 7680; the pool keeps its 8 KB spare) */
+#define APP_REDRAW
+void app_redraw(void);
+#define MR_SEGW 80u
+
 /* the store: the settings, and the panel calibration (the platform's), at the template's offsets */
 enum { OBJ_SETTINGS, OBJ_PANEL, OBJ_NOBJ };
 #define APP_STORE_MAP {0xFC000u, 0xDC000u}

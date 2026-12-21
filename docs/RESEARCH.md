@@ -449,6 +449,45 @@ fwradar.com/p/m-vave-fm-1/custom-firmware, fm1-editor.com/firmware, wero1414.git
 - **Nicht geprüft:** die echte Hardware (Display-Setup, Codec, Tasten-Sensorik, Akku); im Emulator die Akku-Anzeige
   (mal voll, mal leer, nicht untersucht).
 
+## Bildschirm am Computer: FM-1 Big Screen (Stand 21.12.2026, nur Simulator und fm1-emu)
+
+- **Was es ist:** FM-1 Big Screen (github.com/pfkellogg/fm1-big-screen, README gelesen am 21.12.2026, Version 1.3.69;
+  GPL-3.0) ist eine App für Mac, Windows, Linux und Android. Sie zeigt das Display des FM-1 groß am Computer, dazu
+  „Big Knobs“ und „Key Lights“. Seit 1.3.17 versteht sie den Spiegel von fm1-base (`mirror = true`): Laut README
+  läuft eine fm1-base-Firmware damit ohne weitere Installation (Polly, LOOM-8 bis 0.18.2 u. a.). Laut README gehen
+  auch die Knobs und Lights über fm1-bases Spiegel. KLASSIK übernimmt **keinen** Code der App, nur fm1-bases eigenen
+  Spiegel (`base/device/mirror.c`, MPL-2.0).
+- **Andere Anzeigen** für denselben Spiegel: fm1-bases Seite `base/web/mirror/` und `base/tools/fm1_mirror.py` (ein
+  PNG über USB-MIDI).
+- **Kosten** (`device_check.py`, fm1-base `290bd39`):
+
+  | Build | App | RAM `.data`+`.bss` | Pool | Pool frei |
+  | --- | --- | --- | --- | --- |
+  | ohne Spiegel | 265 764 B | 75 784 B | 330 244 B | 13 820 B |
+  | `mirror = true`, `MR_SEGW` 30 (Standard) | 270 320 B | 81 656 B | 340 044 B | 4 020 B: **FAIL**, verlangt 8 192 B |
+  | `mirror = true`, `MR_SEGW` 80, `APP_REDRAW` | 270 340 B | 81 016 B | 335 244 B | 8 820 B: ok |
+
+  Der Pool des Spiegels (`base/device/mirror.c:206–209`): `mr_seg` 240 Zeilen × 8 Abschnitte × 4 B = 7 680 B,
+  `mr_msg` 6 + 5 + 256 + 720 + 1 = 988 B, `mr_wire` 2 + (988 × 8 + 6) / 7 = 1 132 B, zusammen 9 800 B. Mit
+  `MR_SEGW` 80 wird `mr_seg` 240 × 3 × 4 = 2 880 B, zusammen 5 000 B. Freier Pool: 344 064 − 335 244 = 8 820 B.
+  Preis der breiteren Abschnitte: Eine geänderte Stelle schickt bis zu 80 statt 30 Pixel der Zeile, lauflängenkodiert.
+- **Im Simulator geprüft** (`mirror out:FILE`, dekodiert mit `fm1_mirror.py --from`): Auf Rack, Mixer mit
+  Pegelanzeigen, laufendem Looper und Edit gleicht das gespiegelte Bild dem Display Pixel für Pixel. Datenmenge mit
+  dem ersten ganzen Bild: Looper 150 613 B in etwa 5,9 s ≈ 25 KB/s, Mixer 36 358 B in 3,8 s ≈ 10 KB/s, Edit
+  33 984 B in 2,7 s ≈ 13 KB/s. USB-MIDI schafft laut Big-Screen-README etwa 85 KB/s.
+- **fm1-emu:** Das Paket mit Spiegel startet und speichert über einen Neustart (UC25HQ80). Den Spiegel selbst prüft
+  der Emulator nicht.
+- **Andere Firmwares:** Den Spiegel muss jede Firmware selbst mitbringen, eine gemeinsame Schicht gibt es nicht
+  (README von Big Screen). OberVave (zvenson, GPL-3.0) schickt ihr Bild seit 3.3.2 in Big Screens eigenen
+  Nachrichten (`F0 7D 46 53 …`, `firmware/src/screen_mirror/README.md` dort, MIT); seit 3.3.1 kennt sie den
+  UC25HQ80 (ihr README), im Hub-Katalog `"chip": "new"`. Auf Fabios Gerät (21.12., OberVave 4.0): ein Hallo
+  `F0 7D 46 53 01 F7` brachte 1181 Zeilen-Nachrichten, alle 240 Zeilen, das Bild der Seite PERFORM.
+  Big-Screen-Fassungen weiterer Firmwares baut laut README aikellogg.com („Make a Big Screen“, nicht geprüft).
+- **Unsicher, auf dem Gerät prüfen:** Solange eine Anzeige verbunden ist, wartet ein Bild bis zu 150 ms auf Platz in
+  der USB-Leitung (`MR_PUMP_MS`). Dabei warten auch die Tasten und der MIDI-Eingang der Hauptschleife
+  (`base/device/mirror.c:116–122`). Klang, Looper und Arp laufen im Audio-Interrupt und warten nicht. Ohne Anzeige
+  kostet der Spiegel laut `mirror.c` nur eine Abfrage je Zeichenbefehl.
+
 ## Parts: Kosten je Engine und Speicher (Stand 27.10.2026)
 
 - **Kosten je Stimme**, gemessen im Host-Simulator auf dem Mac (M3, `-O2`). `kl_render` über 4000 Blöcke (2,9 s Klang),
@@ -731,3 +770,20 @@ Skiff). Jede einzelne Firmware wurde nicht geprüft: Neuheit **unsicher**.
   Firmware mit `chip` old, new oder any. Rettungs-Werkzeuge, die den Flash lesen und zurückschreiben: FM-1 Transporter
   (kurogedelic), MvaveFM1Unbricker (Quixotic7), jl-uboot-tool (kagaimiq). Quelle: learn.adafruit.com/fm-1-firmware-flasher
   (20.12.2026).
+- Andere Firmware über die Firmware Hub (thefirmwarehub.com, gelesen 20.12.2026: Startseite, `/kb/`,
+  `/tools/rescue/`): Install in Chrome oder Edge über Web MIDI. Die laufende Firmware liest das Paket und startet
+  dessen Update-Loader. Der Update-Weg ist laut Startseite „Felucca's“, derselbe wie in fm1-base. fm1-base lässt die
+  Flash-ID absichtlich aus der Identitäts-Antwort, sonst meldet der Installer der Hub „No FM-1 found“
+  (`base/device/unity.c:439`). Aus dem laufenden KLASSIK hat ein Update am 20.12. geklappt (`fm1_install.py`).
+  **Am Gerät bestätigt (21.12.):** Fabio hat OberVave über die Hub aus dem laufenden KLASSIK installiert. Danach
+  meldet das FM-1 `FM-1_9540  [running]` (`fm1_install.py --info`), laut Hub-Katalog OberVave 4.0.
+  - Laut `/kb/` nie eine Firmware mit `"chip": "old"` auf das neuere FM-1. Laut Startseite hält eine solche Firmware
+    Gespeichertes nur im RAM, und „updates from it may fail“.
+  - Laut Startseite ist m-bootloader auf dem neueren Chip „not proven yet“. Auf Fabios Gerät (B36014) liefen am 20.12.
+    beide Modi: REC beim Einschalten (Backup mit M-Flasher) und PLAY → MIDI MODE (KLASSIK aufgespielt).
+  - „Back to official V15“ installiert M-VAVEs V15. Ein offizielles Update schreibt den ganzen Boot-Bereich seines
+    Pakets zurück (m-bootloader `docs/SPEC.md`, Abschnitt zum Konfigurations-Blob). Danach ist m-bootloader also weg,
+    samt Wiederherstellungsmenü (PLAY beim Einschalten). Ob V15 das neuere Flash kennt, steht auf den gelesenen Seiten
+    nicht.
+  - Ein Wechsel kann Gespeichertes kosten: Die neue Firmware liest das Alte vielleicht nicht oder überschreibt es
+    (`/tools/rescue/`, „Back up first“ in `/kb/`). KLASSIKs Daten liegen bei 0xFC000/0xFD000 und 0xDC000/0xDD000.

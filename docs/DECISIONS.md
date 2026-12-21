@@ -104,6 +104,7 @@ Neueste unten. Format: Datum · Entscheidung · Begründung · Status.
 | 20.12. | Die drei Dateien des AC79-SDK von JieLis eigenem Gitee-Repo geladen (`base/tools/setup_toolchain.sh --only ac79-sdk`, nach `base/.toolchain/ac79-sdk`, von git ignoriert), nicht von einer Kopie Dritter | JieLis GitHub-Repo ist weg; auf Gitee steht das Tag `AC79NN_SDK_V1.2.1_2023-12-13` auf dem getesteten Commit `d179b448`, die SHA-256 stimmen mit `base/tools/build.py` überein | Fabio: „SDK von Gitee laden“; geladen und geprüft, erstes Paket gebaut (`klassik.fwsc` 616 895 B, RESEARCH.md „Geräte-Build“); nicht aufgespielt |
 | 20.12. | Pakete vor dem Gerät im fm1-emu prüfen (v0.6.0, Release-Binary, `--flash-chip uc25hq80`): Boot, Speichern über einen Neustart, Klang aller sechs Engines gegen den Simulator, `FM1_STRICT=1` | er führt den Maschinencode des Pakets aus und bildet den Flash der neueren FM-1 nach; Gegenprobe: das Paket mit dem alten fm1-base zeigt dort `SAVE FAILED` | Fabio: „fm1-emu laden und Paket testen“; alles bestanden (RESEARCH.md „Paket im fm1-emu“), nicht auf Hardware |
 | 20.12. | Klick des Loopers: Die Hüllkurve fällt jetzt bis zur Schwelle (`ck_env -= (ck_env >> 9) + 1` in `lp_step`); der Klick ist nach ~59 ms still | Fabio hörte auf dem Gerät und im Browser-Emulator einen Sinuston, auch ohne Spielen; gemessen: nach dem ersten Klick ein Dauerton von 1,5 kHz bei 1,6 % des Klick-Pegels, weil `ck_env >> 9` unter 512 null wird (RESEARCH.md „Dauerton“) | Fabio: „repariere den Sinuston“; umgesetzt, Host-Test (`tests/looper.txt`), Simulator, Handbuch, Geräte-Prüfung und fm1-emu ok; auf dem Gerät aus dem laufenden KLASSIK aufgespielt, Fabio: „kein Sinuston wenn man aufhört“ |
+| 21.12. | Bildschirm-Spiegel von fm1-base an (`mirror = true` in `fm1.toml`), damit FM-1 Big Screen und fm1-bases Spiegelseite das Display zeigen; dazu in `app.h` `MR_SEGW` 80 (statt 30) und `APP_REDRAW` (`app_redraw`: `ui.redraw = 1`). App +4 576 B (270 340 B), RAM +5 232 B (81 016 B), Pool +5 000 B (335 244 B, 8 820 B frei) | Fabio: „lass uns kurz mal das hier machen“ (github.com/pfkellogg/fm1-big-screen). Big Screen versteht fm1-bases Spiegel, kein fremder Code nötig. Mit `MR_SEGW` 30 blieben nur 4 020 B Pool frei, verlangt sind 8 192 B; breitere Abschnitte statt kleinerer Reserve (`pool_spare`) | umgesetzt; Host-Tests (1512), Web-Build, Geräte-Prüfung, Paket und fm1-emu ok; Spiegel im Simulator Pixel für Pixel gleich (RESEARCH.md „Bildschirm am Computer“); nicht auf dem Gerät |
 
 ## Offene Punkte
 
@@ -112,10 +113,13 @@ Neueste unten. Format: Datum · Entscheidung · Begründung · Status.
 - Rechenlast mit vielen Stimmen im fm1-emu (`FM1_STRICT=1`) messen; der Emulator rechnet mit 240 MHz, das Gerät mit
   360 MHz (RESEARCH.md „Paket im fm1-emu“).
 - Speichern auf dem Gerät: `SAVED`, aber nach Schalter aus/an alles weg (RESEARCH.md „Erste Prüfung auf dem Gerät“);
-  Ursache offen, Messungen am Gerät laufen.
-- KLASSIK läuft seit 20.12. auf Fabios FM-1 (vorher SLOOP 2.8.5, Flash mit M-Flasher gesichert; RESEARCH.md
-  „Aufspielen“). Geprüft: Farben, Ton, SAVE über einen Neustart. Offen auf dem Gerät: alle Parts, Taster und
+  Ursache offen; die Flash-Messung braucht KLASSIK wieder auf dem Gerät (OberVave hat die Daten vermutlich überschrieben).
+- KLASSIK lief vom 20. bis 21.12. auf Fabios FM-1 (vorher SLOOP 2.8.5, Flash mit M-Flasher gesichert; RESEARCH.md
+  „Aufspielen“); seit 21.12. ist dort OberVave 4.0 (über die Firmware Hub aus KLASSIK installiert). Geprüft: Farben,
+  Ton, kein Dauerton nach dem Klick. Offen auf dem Gerät: alle Parts, Taster und
   Drehregler, Anschlagdynamik, Looper, Effekte, MIDI, Rechenlast mit vielen Stimmen.
+- Spiegel auf dem Gerät prüfen (FM-1 Big Screen oder `base/tools/fm1_mirror.py`): Bild, Big Knobs, Key Lights; ob
+  Tasten bei offener Anzeige verzögern (bis 150 ms, `MR_PUMP_MS`; RESEARCH.md „Bildschirm am Computer“).
 - Zeigt das Display des neueren Geräts Rauschen: `lcd_slow_newer = true` in `fm1.toml` (12 MHz statt 60 MHz).
 - Vor dem ersten Release: `fm1.toml` braucht `author`, `description`, `tags`, `install`, `screenshot`
   (`base/docs/FIRMWARE-JSON.md`) und `title = "KLASSIK"`: ohne `title` nennt `firmware.json` die Firmware nach
