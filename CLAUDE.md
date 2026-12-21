@@ -19,6 +19,9 @@ getestet wird im Host-Simulator, im Browser-Emulator und in der CI. Nie behaupte
 - Das Handbuch wächst mit: Ändert sich Bedienung, Anzeige oder Klang, ändern sich im selben Commit `MANUAL.md`, die
   betroffenen Szenen (`docs/scenes/`) und `GLOSSARY.md`; neue Namen auf dem Display (neue Seite, Tab, Liste) kommen in
   `labels_print` (`app.c`). Danach `gen_manual.py` laufen lassen.
+- Die README wächst mit: Eine neue Version, ein neuer Weg aufs Gerät oder etwas, das auf dem Gerät neu geprüft ist,
+  ändert im selben Commit ihren Status, „Was es kann“ bzw. „Auf den FM-1“; ändert sich das Bild, kommen
+  `boot.png`, `drums-edit-1.png` und `acid-edit-1.png` aus dem Host-Build nach `docs/img/` (`rack-va.png`, …).
 
 ## Aufbau
 | Pfad | Was |
@@ -87,7 +90,9 @@ for t in firmware/klassik/tests/*.txt; do firmware/klassik/build/host/klassik_ho
 - Budget (base/README.md): 581 KB App-Slot, 96 KB RAM für .data/.bss, 336 KB Pool.
 - Den Update-Weg der Plattform nie entfernen oder umgehen (sonst ist ein Gerät ohne Rückweg gesperrt).
 - fm1-base muss das neuere FM-1 kennen: Flash UC25HQ80 (`base/device/fm1_flash_ok.h`, B36014) und `lcd_panel` an
-  (Standard, in `fm1.toml` nie `false`). Stand: `290bd39` (20.12.2026). Vor einem älteren Stand oder einem Paket prüfen.
+  (Standard, in `fm1.toml` nie `false`). Stand: `290bd39` (20.12.2026), im Submodul und in `tools/setup.sh`
+  (`BASE_REV`, bis 21.12. noch `fa7b203`). Vor einem älteren Stand oder einem Paket prüfen; ein neuer Stand ändert
+  beide.
 - Keine 64-Bit-Multiplikation inline in DSP-Schleifen: Neben Ladebefehlen rechnet der FM-1 dann gelegentlich falsch
   (`base/bsp/docs/CPU.md`). Stattdessen 32 Bit mit Rechenweg, oder eine `noinline`-Hilfsfunktion. Kein `double`.
 - Änderungen nur in `firmware/klassik/`, nie in `base/` oder `engines/`.

@@ -7,7 +7,7 @@ set -e
 cd "$(dirname "$0")/.."
 [ -d .git ] || git init -b main
 BASE_URL=https://github.com/charlesvestal/fm1-base
-BASE_REV=fa7b203e6803a23a8be0bf560c46d07db836ee89          # 2026-10-25
+BASE_REV=290bd39f75600e425d662f7c448562bc080bf5a1          # 2026-12-20: knows the newer FM-1's flash (UC25HQ80)
 ENG_URL=https://github.com/hugelton/Felucca-Engines
 ENG_REV=04ffe903eb87a752305d1e5b10da01b53e4ab004           # 2026-10-16
 if [ ! -e base/.git ]; then
