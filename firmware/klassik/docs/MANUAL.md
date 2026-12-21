@@ -61,7 +61,7 @@ Die Startseite: sechs Kacheln, je Engine eine, und was die Bedienelemente dort t
 | PLAY, REC | Looper starten und stoppen, aufnehmen (auf jeder Seite, siehe Looper) |
 | HOME + REC, HOME + PLAY | letzte Aufnahme des gewählten Parts zurücknehmen, Part leeren (siehe Looper) |
 | ENV | bei ACID: gehalten, sind die angeschlagenen Noten akzentuiert (`ACC` in der Kopfzeile); sonst die Hüllkurve öffnen |
-| SAVE | speichern: den gewählten Part, je Part Engine, Sounds und Oktave, Mixer und Effekte |
+| SAVE | speichern: den gewählten Part, je Part Engine, Sounds und Oktave, Mixer und Effekte; die Loops nicht (nach dem Ausschalten weg, siehe Looper) |
 | MASTER | Lautstärke |
 
 <!-- scene: rack-sound -->

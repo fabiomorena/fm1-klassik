@@ -122,8 +122,8 @@ und HOME + OCT− halbiert sie.
 ### SAVE
 *[Rack](MANUAL.md#rack)*
 
-Taster: speichert die Parts mit ihren Sounds, den Mixer und die Effekte über den Neustart hinaus; ein geänderter
-Sound wird dabei zum USER-Sound seiner Engine. SAVE leuchtet, solange etwas ungespeichert ist.
+Taster: speichert die Parts mit ihren Sounds, den Mixer und die Effekte über den Neustart hinaus, die Loops nicht;
+ein geänderter Sound wird dabei zum USER-Sound seiner Engine. SAVE leuchtet, solange etwas ungespeichert ist.
 
 ## Engines
 
