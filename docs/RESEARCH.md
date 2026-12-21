@@ -807,5 +807,16 @@ Skiff). Jede einzelne Firmware wurde nicht geprüft: Neuheit **unsicher**.
     Pakets zurück (m-bootloader `docs/SPEC.md`, Abschnitt zum Konfigurations-Blob). Danach ist m-bootloader also weg,
     samt Wiederherstellungsmenü (PLAY beim Einschalten). Ob V15 das neuere Flash kennt, steht auf den gelesenen Seiten
     nicht.
+  - **Abbruch und Fortsetzen, am Gerät (21.12., abends):** Fabio hat Felucca 1.8.5 (Hub-Katalog `chip: new`,
+    612 216 B, SHA-256 `c4d82ec1…`) über die Hub aus dem laufenden KLASSIK installiert, während FM-1 Big Screen offen
+    war. Die Hub blieb bei 1 % stehen: „stopped: the loader stopped after 1389 requests. Replug and press Install
+    again to resume.“ Das Display war schwarz, Big Screen zeigte „The install stopped … close other apps that use it“.
+    **Vermutete Ursache, nicht bewiesen:** zwei Programme zugleich am Port des Loaders. Nach dem Schließen von Big
+    Screen und dem Hub-Tab meldete `fm1_install.py --info` `ota-FM-1_900  [update loader (update not finished)]
+    port: Felucca Update`; `fm1_install.py` mit demselben Paket (Release v1.8.5 auf GitHub, SHA-256 wie im Katalog)
+    hat das Update beendet, Fabio: „hat geklappt“. Das bestätigt am Gerät, was `base/bsp/loader/ldr_core.c` verspricht:
+    Der Update-Eintrag bleibt, der Loader wartet, ein Installer setzt fort. Den Tipp der Hub „Hold OCT– while
+    switching on“ kennt fm1-base nicht (nicht ausprobiert); M-VAVEs Seite oder M-Upgrade, die Big Screen vorschlägt,
+    würden den Boot-Bereich samt m-bootloader überschreiben (siehe oben).
   - Ein Wechsel kann Gespeichertes kosten: Die neue Firmware liest das Alte vielleicht nicht oder überschreibt es
     (`/tools/rescue/`, „Back up first“ in `/kb/`). KLASSIKs Daten liegen bei 0xFC000/0xFD000 und 0xDC000/0xDD000.

@@ -115,7 +115,8 @@ Neueste unten. Format: Datum · Entscheidung · Begründung · Status.
 - Loops speichern (unten unter „Looper“): Fabio hielt am 20.12. die fehlenden Spuren nach dem Ausschalten für einen
   Fehler beim Speichern; SAVE selbst geht auf dem Gerät (21.12., RESEARCH.md „Speichern geht“).
 - KLASSIK läuft seit 20.12. auf Fabios FM-1 (vorher SLOOP 2.8.5, Flash mit M-Flasher gesichert; RESEARCH.md
-  „Aufspielen“); am 21.12. kurz OberVave 4.0 (über die Firmware Hub aus KLASSIK), danach wieder KLASSIK. Geprüft: Farben,
+  „Aufspielen“); am 21.12. kurz OberVave 4.0 (über die Firmware Hub aus KLASSIK), danach wieder KLASSIK; seit 21.12. abends Felucca
+  1.8.5 (Hub blieb stehen, mit `fm1_install.py` fortgesetzt; RESEARCH.md „Sicherheit beim Flashen“). Geprüft: Farben,
   Ton, kein Dauerton nach dem Klick, SAVE über Schalter aus/an. Offen auf dem Gerät: alle Parts, Taster und
   Drehregler, Anschlagdynamik, Looper, Effekte, MIDI, Rechenlast mit vielen Stimmen.
 - Spiegel auf dem Gerät: Bild, Tasten-Klick, Lichter, Knobs und Taster-Klicks gehen, keine Verzögerung gehört

@@ -151,7 +151,10 @@ speichern und nimmt kein Update über USB an. `tools/setup.sh` holt diesen Stand
 
 ### Aufspielen
 
-Vorher den ganzen Flash sichern, z. B. mit M-Flasher; ein Wechsel der Firmware kann Gespeichertes kosten.
+Vorher den ganzen Flash sichern, z. B. mit M-Flasher; ein Wechsel der Firmware kann Gespeichertes kosten. Beim
+Aufspielen nur ein Programm am FM-1: FM-1 Big Screen und andere MIDI-Programme vorher schließen. Bleibt ein Update
+stehen, wartet das FM-1 im Update-Modus (`--info` zeigt `update loader (update not finished)`), und derselbe Befehl
+setzt fort (am Gerät erlebt, 21.12.2026, `docs/RESEARCH.md`).
 
 - **Aus einer laufenden Firmware mit Felucca-Update-Weg** (KLASSIK selbst; am 21.12.2026 auch aus OberVave 4.0):
 
