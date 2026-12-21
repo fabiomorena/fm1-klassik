@@ -382,6 +382,13 @@ fwradar.com/p/m-vave-fm-1/custom-firmware, fm1-editor.com/firmware, wero1414.git
   (Part 3 ACID USER, Oktave −2). Vermutung, **unbestätigt**: Beim Start mit dem Schalter erkennt fm1-base den Flash
   nicht immer (`flash_ok` aus der JEDEC-Kennung), lädt dann nichts und speichert nicht. Prüfung: nach einem Start
   ohne Einstellungen zeigt SAVE `SAVE FAILED`; sonst ein Flash-Abbild (M-Flasher) mit den Sektoren `0xFC000`/`0xFD000`.
+- **Speichern geht** (Fabio, 21.12., nachmittags): Part 2 (DRUMS), anderes Kit, OCT+, SAVE, Schalter aus und an:
+  „Part 2 gleiches Kit und Oktave, SAVE funktioniert“. Die Vermutung oben ist damit widerlegt, nach einem Start mit
+  dem Schalter lädt KLASSIK das Gespeicherte. Was „weg“ war, waren nach Fabio die aufgenommenen Spuren: Loops, Tempo,
+  QUANT und CLICK liegen absichtlich nur im RAM (DECISIONS.md 27.10., MANUAL.md „Looper“: „Nur im RAM“, `app.c` vor
+  `LP_PPQN`). Der ältere Stand am Morgen des 21.12. (Part 3 ACID USER, Oktave −2) ist **vermutlich** einer, der nach
+  dem letzten SAVE noch geändert wurde: Auf Fabios Bild aus Big Screen leuchtete SAVE (= etwas ist nicht gespeichert).
+  Nicht nachgeprüft; die Flash-Abbilder entfallen.
 
 ## Dauerton nach dem Klick des Loopers (Stand 20.12.2026)
 
@@ -493,14 +500,15 @@ fwradar.com/p/m-vave-fm-1/custom-firmware, fm1-editor.com/firmware, wero1414.git
 - **KLASSIK auf dem Gerät mit Big Screen** (21.12., aus dem laufenden OberVave mit `fm1_install.py` aufgespielt, danach
   `FM-1_7700  [running]  port: KLASSIK FM-1`): Bild kommt; ein Klick auf eine Taste im Streifen spielt einen Ton;
   die Lichter im Streifen leuchten mit; die Knobs (Ansicht „Knobs“) gehen (Fabio, Bildschirmfoto der Seite ARP).
-  Klicks auf die Taster: nicht eindeutig berichtet. Ob Tasten am FM-1 bei offener App verzögern: nicht geprüft.
+  Klicks auf die Taster gehen (Fabio, 21.12. nachmittags: SEL wählt den nächsten Part, OCT+ hebt die Oktave). Tasten
+  am FM-1 bei offener App: „keine Verzögerung“ (nach Gehör, nicht gemessen).
   Nach dem Aufspielen zeigte KLASSIK einen gespeicherten Stand (Part 3 ACID gewählt, ARP auf Part 3–6, Part 5
   ORGAN), nicht die Grundeinstellung: OberVave hat KLASSIKs Speicher offenbar nicht überschrieben (nicht im Flash
   nachgesehen).
-- **Unsicher, auf dem Gerät prüfen:** Solange eine Anzeige verbunden ist, wartet ein Bild bis zu 150 ms auf Platz in
-  der USB-Leitung (`MR_PUMP_MS`). Dabei warten auch die Tasten und der MIDI-Eingang der Hauptschleife
-  (`base/device/mirror.c:116–122`). Klang, Looper und Arp laufen im Audio-Interrupt und warten nicht. Ohne Anzeige
-  kostet der Spiegel laut `mirror.c` nur eine Abfrage je Zeichenbefehl.
+- **Nach Gehör geprüft, nicht gemessen** (21.12., keine Verzögerung gehört): Solange eine Anzeige verbunden ist,
+  wartet ein Bild bis zu 150 ms auf Platz in der USB-Leitung (`MR_PUMP_MS`). Dabei warten auch die Tasten und der
+  MIDI-Eingang der Hauptschleife (`base/device/mirror.c:116–122`). Klang, Looper und Arp laufen im Audio-Interrupt
+  und warten nicht. Ohne Anzeige kostet der Spiegel laut `mirror.c` nur eine Abfrage je Zeichenbefehl.
 
 ## Parts: Kosten je Engine und Speicher (Stand 27.10.2026)
 
