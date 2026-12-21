@@ -504,7 +504,14 @@ fwradar.com/p/m-vave-fm-1/custom-firmware, fm1-editor.com/firmware, wero1414.git
     (`fm1bs_mirror.c`, `screen_mirror.c`); in `usb.c` erkennt er nur `F0 7D 'F' 'S'` (6–8 B), die Update-Nachrichten
     gehen weiter an ihren Zweig. **Am Gerät (21.12., abends):** aus dem laufenden Felucca 1.8.5 mit `fm1_install.py`
     aufgespielt (Big Screen vorher beendet); Fabio: „hat geklappt, Big Screen zeigt Felucca“. Knobs, Lichter und
-    Klicks nicht berichtet.
+    Klicks nicht berichtet. Später, mit Big Screen beendet: Der Port „Felucca“ war da, aber das FM-1 antwortete auf
+    nichts (M-UPGRADE-Abfrage, MIDI-Identität, Big-Screen-Hallo, je mehrmals); nach Aus- und Einschalten meldete es
+    sich als `FM-1_900  [running]`. Ursache unbekannt, nur einmal gesehen.
+  - **Zurück zu KLASSIK** (21.12., abends, `fm1_install.py --yes` aus der laufenden Felucca-Fassung, Paket
+    `239627b0…`): `the loader writes only the sectors that changed (fast install)`, `done: the FM-1 runs FM-1_7700`;
+    `--info` danach `FM-1_7700  [running]  port: Felucca` (der alte Portname; vermutlich merkt sich macOS ihn bis zum
+    nächsten Einstecken, nicht geprüft). Fabio: „Gespeicherter Stand ist da, Big Screen zeigt KLASSIK“. KLASSIKs
+    Einstellungen haben also Felucca 1.8.5 und seine Big-Screen-Fassung überstanden (nicht im Flash nachgesehen).
   - **M-VAVEs „Official Open“** (`github.com/m-vave/fm1_open`, V14 vom 19.10.2026; Lizenz der App GPLv3 mit
     Ausnahme für das SDK, die Klang-Engine nur als Binär-SDK): M-VAVEs eigene, offene Firmware (8 Spuren, 8
     Sample-Plätze, DX7-Bibliothek), installiert über die „FM1 Workbench“ (`open.m-vave.com/fm1-workbench`); „Force
