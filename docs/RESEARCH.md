@@ -484,6 +484,12 @@ fwradar.com/p/m-vave-fm-1/custom-firmware, fm1-editor.com/firmware, wero1414.git
   33 984 B in 2,7 s ≈ 13 KB/s. USB-MIDI schafft laut Big-Screen-README etwa 85 KB/s.
 - **fm1-emu:** Das Paket mit Spiegel startet und speichert über einen Neustart (UC25HQ80). Den Spiegel selbst prüft
   der Emulator nicht.
+- **MASTER vom Computer** (23.12.2026): Im Spiegel ist MASTER die **Stellung** des Reglers, 0..4096 linear
+  (`base/include/plat.h`, `plat_master`), nicht die Verstärkung (`APP_GAIN`, das Quadrat). Hat der Computer ihn einmal
+  gesetzt, gilt der echte Regler erst wieder, wenn das Display endet oder der Computer `0xFFFF` schickt
+  (`base/device/mirror.c`). `master_follow` in `app.c` gibt ihn frei, sobald er sich bewegt.
+  Im fm1-emu mit den echten Paketen (`--usb`, `FM1_USB_SEND`, `FM1_BENCH_KEYS` mit `pot:`): Regler 50 %, Computer 10 %,
+  Regler auf 70 %. Das Paket vom 21.12. bleibt bei 10 %, das neue (`e772326b…`) zeigt 69 %. Am Gerät mit HAFEN bestätigt (Fabio, 23.12.2026).
 - **Andere Firmwares:** Den Spiegel muss jede Firmware selbst mitbringen, eine gemeinsame Schicht gibt es nicht
   (README von Big Screen). OberVave (zvenson, GPL-3.0) schickt ihr Bild seit 3.3.2 in Big Screens eigenen
   Nachrichten (`F0 7D 46 53 …`, `firmware/src/screen_mirror/README.md` dort, MIT); seit 3.3.1 kennt sie den

@@ -5423,12 +5423,47 @@ void app_ui_init(void)
     ui.redraw = 1;
 }
 
+#if FM1B_MIRROR
+/* MASTER with the screen on a computer (FM-1 Big Screen, HAFEN): whoever turned it last. The platform alone keeps the
+ * computer's until the display ends, the pot does nothing (base/device/mirror.c, mirror_in_master). So the pot is
+ * watched here, and once it has moved MASTER_MOVED (of 1023: more than it trembles) MASTER is the pot's again. */
+#define MASTER_MOVED 16
+static int32_t master_pot(void)                      /* its place, 0..1023; < 0: no reading */
+{
+#ifdef PLAT_HOST
+    return (int32_t)(master / 4u);
+#else                                                /* as main_fm1.c reads it: the keys' scan may own the converter */
+    return fm1_an.con || fm1_an.pend ? (int32_t)fm1_an.master : fm1_adc_read(FM1_ADC_MASTER);
+#endif
+}
+static void master_follow(void)
+{
+    static int32_t avg = -1, stood;                  /* the pot, smoothed (x 16), and where the computer took over */
+    static uint32_t was;                             /* the computer's MASTER as last seen (+ 1; 0: the pot's) */
+    int32_t a = master_pot(), d;
+    if (a < 0)
+        return;
+    avg = avg < 0 ? a * 16 : avg + (a * 16 - avg) / 4;
+    if (mr_in.master != was) {                       /* it turned, or let go */
+        was = mr_in.master;
+        stood = avg;
+        return;
+    }
+    d = avg - stood;
+    if (was && (d > MASTER_MOVED * 16 || d < -MASTER_MOVED * 16))
+        was = mr_in.master = 0;
+}
+#endif
+
 void app_frame(void)
 {
     static uint32_t last_pct;
     uint32_t now = plat_ms(), pct = plat_master() * 100u / 4096u;
     int note;
     uint32_t hits;
+#if FM1B_MIRROR
+    master_follow();
+#endif
     input();
     speak();
     pv_tick(now);                                    /* LIST's note to hear a sound by */
@@ -5660,6 +5695,15 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
         labels_print();
         return 1;
     }
+#if FM1B_MIRROR
+    if (!strcmp(cmd, "viewer_master")) {             /* the computer showing the screen turns MASTER, 0..4096 */
+        static uint8_t seq;
+        uint32_t v = (uint32_t)atoi(a);
+        uint8_t m[5] = {++seq, 4, (uint8_t)v, (uint8_t)(v >> 8), 0};
+        mirror_remote(m);
+        return 1;
+    }
+#endif
     if (!strcmp(cmd, "klsb")) {                      /* the settings into the store as KLSB (no preset counts: as many
                                                      * presets as KLSB_NPRE) */
         settingsB_t old;
@@ -5752,7 +5796,9 @@ static int expect_k(const char *what, const char *name)   /* "v4" for name "v": 
 int app_expect(const char *what, int *got)
 {
     int k;
-    if (!strcmp(what, "engine"))                     /* the chosen part's (so are preset, octave, edited, v, dsp) */
+    if (!strcmp(what, "master"))                     /* 0..4096, the pot's or the computer's */
+        *got = (int)plat_master();
+    else if (!strcmp(what, "engine"))                /* the chosen part's (so are preset, octave, edited, v, dsp) */
         *got = eng_cur();
     else if (!strcmp(what, "part"))                  /* 1..4 */
         *got = set.part + 1;

@@ -1,0 +1,48 @@
+# KLASSIK in the host simulator: the display on a computer (FM-1 Big Screen, HAFEN), MASTER from both sides:
+# whoever turned it last (master_follow in app.c)
+wait 600
+master 2048
+wait 300
+expect master 2048
+# no computer: only the pot
+viewer_master 800
+wait 100
+expect master 2048
+mirror out:mirror.syx
+wait 500
+expect master 2048
+# the computer turns it, the pot stays where it is: it keeps
+viewer_master 800
+wait 1000
+expect master 800
+# the pot trembles: still the computer's
+master 2080
+wait 300
+master 2020
+wait 300
+expect master 800
+# the pot turned: it counts again, and goes on doing so
+master 2600
+wait 300
+expect master 2600
+master 1000
+wait 300
+expect master 1000
+# and the computer again, then the pot, slowly
+viewer_master 3000
+wait 300
+expect master 3000
+master 1040
+wait 200
+expect master 3000
+master 1080
+wait 300
+expect master 1080
+# the computer to the very same value again: it counts, too
+viewer_master 3000
+wait 300
+expect master 3000
+# the display ends: the pot's
+mirror off
+wait 100
+expect master 1080
